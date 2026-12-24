@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparatives Game Station - Furkan Cıdık</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #1e90ff;
+            --accent: #ffa502;
+            --success: #2ed573;
+            --purple: #9c27b0;
+            --teal: #00cec9;
+            --orange: #ff7675;
+            --dark: #2f3542;
+            --bg: #f0f7ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Quicksand', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px), radial-gradient(#cbd5e1 1.5px, #f0f7ff 1.5px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            color: var(--dark);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #effect-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            background: white;
+            padding: 12px;
+            border-radius: 20px;
+            box-shadow: 0 6px 0 #cbd5e1;
+            border: 3px solid var(--secondary);
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+        }
+
+        .teacher-badge {
+            background: #ff4757;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 6px;
+            box-shadow: 0 2px 0 #b33939;
+        }
+
+        h1 {
+            color: #ff4757;
+            font-size: 1.5rem;
+            text-shadow: 2px 2px 0px #ffeaa7;
+            margin-bottom: 3px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .meta-info {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            color: #64748b;
+            display: flex;
+            justify-content: space-around;
+            border: 1px solid #e2e8f0;
+            font-weight: bold;
+        }
+
+        /* GAME MENU TABS (Horizontal scrolling on small screens) */
+        .mode-container {
+            width: 100%;
+            max-width: 520px;
+            margin-bottom: 10px;
+            background: white;
+            padding: 8px;
+            border-radius: 18px;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 4px 0 #cbd5e1;
+        }
+
+        .mode-title-small {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 3px;
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 4px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.72rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 0 #cbd5e1;
+        }
+
+        .tab-btn.active {
+            color: white;
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.tab-wheel.active { background: var(--purple); border-color: var(--purple); }
+        .tab-btn.tab-cards.active { background: #ff6b6b; border-color: #ff6b6b; }
+        .tab-btn.tab-vs.active { background: var(--teal); border-color: var(--teal); }
+        .tab-btn.tab-balloon.active { background: var(--accent); border-color: var(--accent); }
+        .tab-btn.tab-tf.active { background: var(--success); border-color: var(--success); }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow: 0 5px 0 #e2e8f0;
+            border: 3px solid #cbd5e1;
+            width: 100%;
+            max-width: 520px;
+            margin-bottom: 12px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e0f2fe;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 2px solid #7dd3fc;
+            margin-bottom: 8px;
+        }
+
+        .game-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .game-section.active {
+            display: block;
+        }
+
+        .badge {
+            color: white;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+
+        /* GAME 1: MOTOR WHEEL */
+        .wheel-container {
+            position: relative;
+            width: 230px;
+            height: 230px;
+            margin: 10px auto;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 28px;
+            background: #e91e63;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+            filter: drop-shadow(0px 3px 2px rgba(0,0,0,0.3));
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 7px solid #3f51b5;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            transition: transform 4s cubic-bezier(0.1, 0.8, 0.1, 1);
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            background: #ffd700;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .motor-control {
+            background: #222;
+            border-radius: 12px;
+            padding: 10px;
+            color: #fff;
+            margin-top: 12px;
+            border: 2px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .motor-label {
+            text-align: left;
+        }
+
+        .motor-title { font-size: 0.75rem; color: #bbb; text-transform: uppercase; }
+        .motor-status { font-size: 0.85rem; font-weight: bold; color: #ff4757; display: flex; align-items: center; gap: 4px; }
+        .motor-status.active { color: #2ed573; }
+
+        .switch-container { display: flex; align-items: center; gap: 8px; }
+        .switch-btn {
+            background: #333;
+            border: 2px solid #555;
+            border-radius: 10px;
+            width: 65px;
+            height: 34px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #111;
+        }
+        .switch-lever {
+            position: absolute; top: 2px; left: 2px; width: 26px; height: 26px;
+            background: #ff4757; border-radius: 6px; transition: 0.2s ease;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: bold; color: white;
+        }
+        .switch-btn.on .switch-lever { left: 33px; background: #2ed573; }
+
+        .wheel-question-box {
+            background: #fff; border: 2px solid var(--purple); border-radius: 12px;
+            padding: 10px; margin-top: 12px; display: none; animation: fadeIn 0.3s;
+        }
+        .wheel-q-title { font-size: 0.95rem; color: #7b1fa2; font-weight: bold; margin-bottom: 6px; }
+        .wheel-options { display: grid; grid-template-columns: 1fr; gap: 6px; }
+        .wheel-opt {
+            background: #faf5ff; border: 2px solid #e1bee7; padding: 10px;
+            border-radius: 10px; font-weight: bold; cursor: pointer; text-align: left; font-size: 0.85rem;
+        }
+        .wheel-opt.correct { background: #d3f9d8; border-color: var(--success); color: #2b8a3e; }
+        .wheel-opt.wrong { background: #ffe3e3; border-color: var(--primary); color: #c92a2a; }
+
+        /* GAME 2: MEMORY MATCH CARDS */
+        .grid-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+        .memory-card {
+            aspect-ratio: 3/4; background: #ff8787; border: 2px solid #ff4757; border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 0.7rem; color: transparent; cursor: pointer;
+            box-shadow: 0 3px 0 #c92a2a; transition: transform 0.15s; position: relative;
+        }
+        .memory-card::before { content: "❓"; font-size: 1.2rem; color: white; position: absolute; }
+        .memory-card.flipped { background: white; border-color: #ff6b6b; color: #2b2d42; box-shadow: 0 2px 0 #ffccd5; }
+        .memory-card.flipped::before { display: none; }
+        .memory-card.matched { background: #d3f9d8; border-color: var(--success); color: #2b8a3e; box-shadow: 0 2px 0 #8ce99a; cursor: default; }
+        .memory-card.matched::before { display: none; }
+        .card-emoji { font-size: 1.4rem; margin-bottom: 2px; }
+
+        /* GAME 3: VS CHALLENGE (TAP / DRAG) */
+        .vs-arena { display: flex; justify-content: space-around; align-items: center; margin: 12px 0; background: #e0f7fa; border-radius: 15px; padding: 12px; border: 2px dashed #00acc1; }
+        .vs-box { text-align: center; background: white; padding: 10px; border-radius: 12px; width: 42%; border: 2px solid #b2ebf2; cursor: pointer; }
+        .vs-box.target-active { border-color: var(--teal); background: #e0f2f1; }
+        .vs-emoji { font-size: 2.5rem; display: block; }
+        .vs-name { font-weight: bold; font-size: 0.9rem; }
+        .vs-badge-answer { background: #e0f2f1; color: var(--teal); border: 2px solid #80cbc4; padding: 4px; border-radius: 8px; font-size: 0.75rem; margin-top: 4px; display: none; font-weight: bold; }
+        .vs-center-badge { font-weight: 800; font-size: 1.2rem; color: #00838f; }
+
+        .vs-prompt { font-weight: bold; font-size: 1rem; color: #006064; text-align: center; margin-bottom: 8px; }
+        .vs-drag-item {
+            background: var(--teal); color: white; font-weight: bold; font-size: 0.9rem;
+            padding: 10px; border-radius: 10px; text-align: center; cursor: grab;
+            box-shadow: 0 3px 0 #00838f; border: 1px solid #00acc1; margin: 10px auto; max-width: 250px;
+        }
+
+        /* GAME 4: BALLOON POP */
+        .balloon-sky {
+            height: 250px; background: linear-gradient(180deg, #87ceeb 0%, #e0f2fe 100%);
+            border-radius: 15px; position: relative; overflow: hidden; border: 2px solid #7dd3fc; margin: 10px 0;
+        }
+        .balloon {
+            position: absolute; bottom: -60px; width: 65px; height: 75px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 0.7rem; color: white; cursor: pointer;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.15), 2px 4px 6px rgba(0,0,0,0.1);
+            animation: floatUp 5s linear infinite;
+        }
+        .balloon::after {
+            content: ""; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+            border-left: 5px solid transparent; border-right: 5px solid transparent;
+            border-bottom: 8px solid currentColor;
+        }
+        .balloon-string {
+            position: absolute; bottom: -24px; left: 50%; width: 2px; height: 18px;
+            background: rgba(0,0,0,0.2);
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-330px); opacity: 0; }
+        }
+
+        /* GAME 5: TRUE OR FALSE */
+        .tf-box { background: #f0fdf4; border: 2px solid #86efac; border-radius: 15px; padding: 14px; text-align: center; }
+        .tf-sentence { font-size: 1.1rem; font-weight: bold; color: #166534; margin: 12px 0; min-height: 45px; }
+        .tf-btns { display: flex; gap: 10px; justify-content: center; }
+        .tf-btn {
+            flex: 1; padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1.1rem;
+            color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .tf-btn-true { background: var(--success); box-shadow: 0 4px 0 #15803d; }
+        .tf-btn-false { background: var(--primary); box-shadow: 0 4px 0 #b91c1c; }
+
+        .feedback { text-align: center; font-weight: bold; margin-top: 8px; font-size: 0.95rem; min-height: 24px; }
+
+        /* CELEBRATION / SAD EFFECTS */
+        .celebration-item {
+            position: absolute; font-size: 2.2rem; pointer-events: none;
+            animation: floatUpAndFade 1.6s forwards cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+        @keyframes floatUpAndFade {
+            0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+            50% { opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot)); opacity: 0; }
+        }
+
+        .sad-face-effect {
+            position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%) scale(0.2);
+            font-size: 5.5rem; pointer-events: none; z-index: 10000;
+            animation: sadPopAndFade 1.8s forwards ease-out;
+        }
+        @keyframes sadPopAndFade {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            20% { transform: translate(-50%, -45%) scale(1.1); opacity: 1; }
+            40% { transform: translate(-50%, -45%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -30%) scale(0.8); opacity: 0; }
+        }
+
+        footer {
+            margin-top: 10px; text-align: center; font-size: 0.75rem; color: #64748b; font-weight: bold;
+            background: white; padding: 10px; border-radius: 15px; width: 100%; max-width: 520px; border: 1px solid #cbd5e1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="effect-container"></div>
+
+    <header>
+        <div class="teacher-badge">👨‍🏫 Prepared by Furkan Cıdık</div>
+        <h1>COMPARATIVES GAME STATION</h1>
+        <div class="subtitle">✨ 5 Games in 1 - Let's Compare! ✨</div>
+        <div class="meta-info">
+            <span id="live-date">📅 --.--.----</span>
+            <span id="live-time">⏰ 00:00:00</span>
+        </div>
+    </header>
+
+    <!-- GAME MODE NAVIGATION -->
+    <div class="mode-container">
+        <div class="mode-title-small">Choose Your Game Mode:</div>
+        <div class="mode-tabs">
+            <button class="tab-btn tab-wheel active" onclick="switchGame('wheel')">
+                <span>⚙️</span><span>Motor Wheel</span>
+            </button>
+            <button class="tab-btn tab-cards" onclick="switchGame('cards')">
+                <span>🃏</span><span>Memory Match</span>
+            </button>
+            <button class="tab-btn tab-vs" onclick="switchGame('vs')">
+                <span>🦖</span><span>VS. Arena</span>
+            </button>
+            <button class="tab-btn tab-balloon" onclick="switchGame('balloon')">
+                <span>🎈</span><span>Balloon Pop</span>
+            </button>
+            <button class="tab-btn tab-tf" onclick="switchGame('tf')">
+                <span>🎯</span><span>True / False</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- GLOBAL SCOREBOARD -->
+    <div class="card" style="padding: 10px; margin-bottom: 10px;">
+        <div class="score-board" style="margin-bottom: 0;">
+            <span>Score: <span id="score" style="color: #ff4757; font-size: 1.05rem;">0</span> ⭐</span>
+            <span id="lives-display">💖 💖 💖</span>
+            <span>🏆 Best: <span id="high-score" style="color: #2ed573; font-size: 1.05rem;">0</span> ⭐</span>
+        </div>
+    </div>
+
+    <!-- MAIN GAME CONTAINER -->
+    <div class="card">
+        
+        <!-- GAME 1: ELECTRIC MOTOR WHEEL -->
+        <div id="game-wheel" class="game-section active">
+            <div class="badge" style="background: var(--purple);">⚙️ ELECTRIC MOTOR WHEEL</div>
+            <p style="font-size: 0.8rem; color: #6b21a8; font-weight: bold; margin-bottom: 6px;">
+                Turn motor ON to spin, OFF to stop and answer!
+            </p>
+
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <canvas id="wheelCanvas" class="wheel" width="500" height="500"></canvas>
+                <div class="wheel-center">SPIN!</div>
+            </div>
+
+            <div class="motor-control">
+                <div class="motor-label">
+                    <span class="motor-title">WHEEL MOTOR</span>
+                    <div class="motor-status" id="motorStatus">
+                        <span style="display:inline-block; width:10px; height:10px; background:#ff4757; border-radius:50%;" id="statusDot"></span>
+                        <span id="statusText">MOTOR: OFF</span>
+                    </div>
+                </div>
+                <div class="switch-container">
+                    <span style="font-size:0.7rem; font-weight:bold; color:#ff4757;">OFF</span>
+                    <button class="switch-btn" id="motorSwitch" onclick="toggleMotor()">
+                        <div class="switch-lever" id="switchLever">OFF</div>
+                    </button>
+                    <span style="font-size:0.7rem; font-weight:bold; color:#2ed573;">ON</span>
+                </div>
+            </div>
+
+            <div class="wheel-question-box" id="wheelQuestionBox">
+                <div class="wheel-q-title" id="wheelQTitle">Sıfat Sorusu</div>
+                <div class="wheel-options" id="wheelOptions"></div>
+            </div>
+            <div class="feedback" id="wheelFeedback"></div>
+        </div>
+
+        <!-- GAME 2: MEMORY MATCH CARDS -->
+        <div id="game-cards" class="game-section">
+            <div class="badge" style="background: #ff6b6b;">🃏 MEMORY MATCH CARDS</div>
+            <p style="font-size: 0.8rem; color: #c92a2a; font-weight: bold; margin-bottom: 6px;">
+                Find matching pairs: Animal & Comparative Adjective!
+            </p>
+            <button onclick="initMemoryGame()" class="tab-btn" style="width: auto; display: inline-flex; margin: 4px auto; padding: 6px 12px; background: #ff6b6b; color: white; border: none;">
+                🔄 Shuffle & Restart
+            </button>
+            <div class="grid-cards" id="memoryGrid"></div>
+            <div class="feedback" id="cardsFeedback"></div>
+        </div>
+
+        <!-- GAME 3: VS ARENA (DRAG & DROP / TAP) -->
+        <div id="game-vs" class="game-section">
+            <div class="badge" style="background: var(--teal);">🦖 VS. CHALLENGE</div>
+            <p style="font-size: 0.8rem; color: #006064; font-weight: bold; margin-bottom: 6px;">
+                Where does the comparative word belong? Tap the correct animal!
+            </p>
+            <div class="vs-prompt" id="vsPrompt">Who is ... ?</div>
+            
+            <div class="vs-arena">
+                <div class="vs-box" id="vsBoxLeft" onclick="submitVsAnswer('left')">
+                    <span class="vs-emoji" id="vsEmojiLeft">🦒</span>
+                    <span class="vs-name" id="vsNameLeft">Giraffe</span>
+                    <div class="vs-badge-answer" id="vsBadgeLeft">TALLER</div>
+                </div>
+                <div class="vs-center-badge">VS</div>
+                <div class="vs-box" id="vsBoxRight" onclick="submitVsAnswer('right')">
+                    <span class="vs-emoji" id="vsEmojiRight">🐒</span>
+                    <span class="vs-name" id="vsNameRight">Monkey</span>
+                    <div class="vs-badge-answer" id="vsBadgeRight">TALLER</div>
+                </div>
+            </div>
+
+            <div class="vs-drag-item" id="vsWordTag">TALLER THAN ➔</div>
+            <div class="feedback" id="vsFeedback"></div>
+        </div>
+
+        <!-- GAME 4: BALLOON POP -->
+        <div id="game-balloon" class="game-section">
+            <div class="badge" style="background: var(--accent);">🎈 BALLOON POP CHALLENGE</div>
+            <p style="font-size: 0.8rem; color: #b25e00; font-weight: bold; margin-bottom: 4px;">
+                Tap & POP only the CORRECT comparative words!
+            </p>
+            <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 6px;">
+                Target: words ending in <strong style="color:var(--accent);">-er</strong> or with <strong style="color:var(--accent);">more</strong>!
+            </div>
+            <div class="balloon-sky" id="balloonSky"></div>
+            <div class="feedback" id="balloonFeedback"></div>
+        </div>
+
+        <!-- GAME 5: TRUE OR FALSE -->
+        <div id="game-tf" class="game-section">
+            <div class="badge" style="background: var(--success);">🎯 TRUE OR FALSE?</div>
+            <p style="font-size: 0.8rem; color: #166534; font-weight: bold; margin-bottom: 8px;">
+                Read the sentence. Is it TRUE or FALSE?
+            </p>
+            <div class="tf-box">
+                <div style="font-size: 1.6rem;">🤔</div>
+                <div class="tf-sentence" id="tfSentence">A giraffe is taller than a cat.</div>
+                <div class="tf-btns">
+                    <button class="tf-btn tf-btn-true" onclick="checkTfAnswer(true)">
+                        ✔️ TRUE (Doğru)
+                    </button>
+                    <button class="tf-btn tf-btn-false" onclick="checkTfAnswer(false)">
+                        ❌ FALSE (Yanlış)
+                    </button>
+                </div>
+            </div>
+            <div class="feedback" id="tfFeedback"></div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>🏫 English Class - Comparatives Wall Activity</p>
+        <p style="color: #1e90ff; font-size: 0.75rem; margin-top: 3px;">Design & Code: Furkan Cıdık © 2026</p>
+    </footer>
+
+    <script>
+        // Live Date & Time
+        function updateTime() {
+            const now = new Date();
+            const dateOptions = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            document.getElementById('live-date').innerText = "📅 " + now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('live-time').innerText = "⏰ " + now.toLocaleTimeString('en-US');
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Speech Synthesis
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.95;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Global Scores & Lives
+        let score = 0;
+        let lives = 3;
+        let highScore = localStorage.getItem('furkan_comp_high') ? parseInt(localStorage.getItem('furkan_comp_high')) : 0;
+        document.getElementById('high-score').innerText = highScore;
+
+        function updateHighScore() {
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('furkan_comp_high', highScore);
+                document.getElementById('high-score').innerText = highScore;
+            }
+        }
+
+        function updateLivesDisplay() {
+            let hearts = '';
+            for (let i = 0; i < 3; i++) {
+                hearts += i < lives ? '💖 ' : '🖤 ';
+            }
+            document.getElementById('lives-display').innerText = hearts;
+            if (lives <= 0) {
+                speak("Game over! Your score was " + score);
+                alert("Game Over! Let's start again! Score: " + score);
+                lives = 3;
+                score = 0;
+                document.getElementById('score').innerText = score;
+                updateLivesDisplay();
+            }
+        }
+
+        function addScore(amount = 1) {
+            score += amount;
+            document.getElementById('score').innerText = score;
+            updateHighScore();
+            launchFlowersAndBugs();
+        }
+
+        function loseLife() {
+            lives--;
+            updateLivesDisplay();
+            triggerSadFace();
+        }
+
+        // --- VISUAL EFFECTS ---
+        function launchFlowersAndBugs() {
+            const container = document.getElementById('effect-container');
+            const items = ['🌸', '🌻', '🌺', '🌷', '🌹', '🌼', '🐞', '🦋', '🐝', '🍀', '✨', '🎉'];
+            for (let i = 0; i < 35; i++) {
+                const el = document.createElement('div');
+                el.className = 'celebration-item';
+                el.innerText = items[Math.floor(Math.random() * items.length)];
+
+                const startX = Math.random() * window.innerWidth;
+                const startY = window.innerHeight * 0.7;
+
+                el.style.left = `${startX}px`;
+                el.style.top = `${startY}px`;
+
+                const tx = (Math.random() - 0.5) * 380;
+                const ty = -(Math.random() * 320 + 150);
+                const rot = (Math.random() - 0.5) * 720;
+
+                el.style.setProperty('--tx', `${tx}px`);
+                el.style.setProperty('--ty', `${ty}px`);
+                el.style.setProperty('--rot', `${rot}deg`);
+
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 1600);
+            }
+        }
+
+        function triggerSadFace() {
+            const container = document.getElementById('effect-container');
+            const sadEmojis = ['😔', '🥺', '💔', '😢', '🌧️'];
+            const mainSad = document.createElement('div');
+            mainSad.className = 'sad-face-effect';
+            mainSad.innerText = sadEmojis[Math.floor(Math.random() * sadEmojis.length)];
+
+            container.appendChild(mainSad);
+
+            for (let i = 0; i < 10; i++) {
+                const mini = document.createElement('div');
+                mini.className = 'celebration-item';
+                mini.innerText = '💧';
+                mini.style.left = `${window.innerWidth / 2 + (Math.random() - 0.5) * 140}px`;
+                mini.style.top = `${window.innerHeight * 0.45}px`;
+
+                const tx = (Math.random() - 0.5) * 100;
+                const ty = Math.random() * 120 + 50;
+                const rot = (Math.random() - 0.5) * 180;
+
+                mini.style.setProperty('--tx', `${tx}px`);
+                mini.style.setProperty('--ty', `${ty}px`);
+                mini.style.setProperty('--rot', `${rot}deg`);
+
+                container.appendChild(mini);
+                setTimeout(() => mini.remove(), 1600);
+            }
+            setTimeout(() => mainSad.remove(), 1800);
+        }
+
+        // --- NAVIGATION BETWEEN GAMES ---
+        function switchGame(mode) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+
+            document.querySelector(`.tab-btn.tab-${mode}`).classList.add('active');
+            document.getElementById(`game-${mode}`).classList.add('active');
+
+            // Reset feedbacks
+            document.querySelectorAll('.feedback').forEach(f => f.innerText = '');
+
+            if (mode === 'wheel') {
+                speak("Electric Motor Wheel!");
+                drawWheel();
+            } else if (mode === 'cards') {
+                initMemoryGame();
+            } else if (mode === 'vs') {
+                initVsGame();
+            } else if (mode === 'balloon') {
+                initBalloonGame();
+            } else if (mode === 'tf') {
+                initTfGame();
+            }
+        }
+
+        // --- GAME 1: MOTOR WHEEL ---
+        const wheelItems = [
+            { adjective: "TALL 🦒", color: "#ff7675", q: "Which is correct?", opt1: "The giraffe is taller than the monkey. (🦒 > 🐒)", opt2: "The monkey is taller than the giraffe. (🐒 > 🦒)", correct: 1 },
+            { adjective: "BIG 🐘", color: "#74b9ff", q: "Which is correct?", opt1: "The mouse is bigger than the elephant. (🐭 > 🐘)", opt2: "The elephant is bigger than the mouse. (🐘 > 🐭)", correct: 2 },
+            { adjective: "FAST 🐆", color: "#55efc4", q: "Which is correct?", opt1: "The cheetah is faster than the turtle. (🐆 > 🐢)", opt2: "The turtle is faster than the cheetah. (🐢 > 🐆)", correct: 1 },
+            { adjective: "SMALL 🐭", color: "#ffeaa7", q: "Which is correct?", opt1: "The mouse is smaller than the elephant. (🐭 < 🐘)", opt2: "The elephant is smaller than the mouse. (🐘 < 🐭)", correct: 1 },
+            { adjective: "SLOW 🐢", color: "#a29bfe", q: "Which is correct?", opt1: "The rabbit is slower than the turtle. (🐰 < 🐢)", opt2: "The turtle is slower than the rabbit. (🐢 < 🐰)", correct: 2 },
+            { adjective: "STRONG 🦁", color: "#ffb142", q: "Which is correct?", opt1: "The lion is stronger than the cat. (🦁 > 🐱)", opt2: "The cat is stronger than the lion. (🐱 > 🦁)", correct: 1 },
+            { adjective: "HEAVY 🐋", color: "#81ecec", q: "Which is correct?", opt1: "The whale is heavier than the fish. (🐋 > 🐟)", opt2: "The fish is heavier than the whale. (🐟 > 🐋)", correct: 1 },
+            { adjective: "LONG 🐍", color: "#fd79a8", q: "Which is correct?", opt1: "The caterpillar is longer than the snake. (🐛 > 🐍)", opt2: "The snake is longer than the caterpillar. (🐍 > 🐛)", correct: 2 }
+        ];
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const segments = wheelItems.length;
+        const arc = (2 * Math.PI) / segments;
+
+        function drawWheel() {
+            ctx.clearRect(0, 0, 500, 500);
+            for (let i = 0; i < segments; i++) {
+                const angle = i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = wheelItems[i].color;
+                ctx.moveTo(250, 250);
+                ctx.arc(250, 250, 240, angle, angle + arc);
+                ctx.lineTo(250, 250);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(250, 250);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#1e272e';
+                ctx.font = 'bold 18px "Comic Sans MS", sans-serif';
+                ctx.fillText(wheelItems[i].adjective, 220, 8);
+                ctx.restore();
+            }
+        }
+
+        let isMotorOn = false;
+        let currentAngle = 0;
+        let spinInterval = null;
+
+        function toggleMotor() {
+            const btn = document.getElementById('motorSwitch');
+            const lever = document.getElementById('switchLever');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const motorStatus = document.getElementById('motorStatus');
+
+            if (!isMotorOn) {
+                isMotorOn = true;
+                btn.classList.add('on');
+                lever.innerText = "ON";
+                statusDot.style.backgroundColor = '#2ed573';
+                statusText.innerText = "MOTOR: RUNNING... ⚡";
+                motorStatus.classList.add('active');
+                document.getElementById('wheelQuestionBox').style.display = 'none';
+                document.getElementById('wheelFeedback').innerText = "";
+
+                speak("Motor running! Wheel spinning!");
+
+                spinInterval = setInterval(() => {
+                    currentAngle += 15;
+                    canvas.style.transform = `rotate(${currentAngle}deg)`;
+                }, 16);
+            } else {
+                isMotorOn = false;
+                btn.classList.remove('on');
+                lever.innerText = "OFF";
+                statusDot.style.backgroundColor = '#ff4757';
+                statusText.innerText = "MOTOR: STOPPING...";
+                motorStatus.classList.remove('active');
+
+                clearInterval(spinInterval);
+
+                let decelerateSpeed = 15;
+                let stopInterval = setInterval(() => {
+                    decelerateSpeed *= 0.93;
+                    currentAngle += decelerateSpeed;
+                    canvas.style.transform = `rotate(${currentAngle}deg)`;
+
+                    if (decelerateSpeed < 0.2) {
+                        clearInterval(stopInterval);
+                        statusText.innerText = "MOTOR: OFF 🛑";
+                        determineWheelWinner();
+                    }
+                }, 16);
+            }
+        }
+
+        function determineWheelWinner() {
+            const normalizedAngle = (360 - (currentAngle % 360)) % 360;
+            const adjustedAngle = (normalizedAngle + 270) % 360;
+            const index = Math.floor(adjustedAngle / (360 / segments)) % segments;
+            const selected = wheelItems[index];
+
+            document.getElementById('wheelQTitle').innerHTML = `🎯 Selected: <strong style="color:var(--purple);">${selected.adjective}</strong><br>${selected.q}`;
+            
+            const optionsHTML = `
+                <button class="wheel-opt" onclick="checkWheelAnswer(this, 1, ${selected.correct === 1}, '${selected.opt1}')">
+                    ${selected.opt1}
+                </button>
+                <button class="wheel-opt" onclick="checkWheelAnswer(this, 2, ${selected.correct === 2}, '${selected.opt2}')">
+                    ${selected.opt2}
+                </button>
+            `;
+            document.getElementById('wheelOptions').innerHTML = optionsHTML;
+            document.getElementById('wheelQuestionBox').style.display = 'block';
+            
+            speak(`Selected: ${selected.adjective.split(' ')[0]}. ${selected.q}`);
+        }
+
+        function checkWheelAnswer(btn, optNum, isCorrect, sentenceText) {
+            const feedback = document.getElementById('wheelFeedback');
+            const buttons = document.querySelectorAll('.wheel-opt');
+
+            buttons.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                addScore(1);
+                feedback.innerHTML = `🎉 Correct! Great job! (+1 ⭐)`;
+                feedback.style.color = 'var(--success)';
+                speak("Correct! " + sentenceText.split('(')[0]);
+            } else {
+                btn.classList.add('wrong');
+                loseLife();
+                feedback.innerHTML = `❌ Oops! That is incorrect!`;
+                feedback.style.color = 'var(--primary)';
+                speak("Oops! Not quite correct.");
+            }
+        }
+
+        // --- GAME 2: MEMORY MATCH CARDS ---
+        const cardPairs = [
+            { matchId: 1, text: "🦒 Giraffe", speakText: "Giraffe" },
+            { matchId: 1, text: "⚡ Taller", speakText: "Taller" },
+            { matchId: 2, text: "🐘 Elephant", speakText: "Elephant" },
+            { matchId: 2, text: "💪 Bigger", speakText: "Bigger" },
+            { matchId: 3, text: "🐆 Cheetah", speakText: "Cheetah" },
+            { matchId: 3, text: "💨 Faster", speakText: "Faster" },
+            { matchId: 4, text: "🐢 Turtle", speakText: "Turtle" },
+            { matchId: 4, text: "⏳ Slower", speakText: "Slower" },
+            { matchId: 5, text: "🐭 Mouse", speakText: "Mouse" },
+            { matchId: 5, text: "🔍 Smaller", speakText: "Smaller" },
+            { matchId: 6, text: "🦁 Lion", speakText: "Lion" },
+            { matchId: 6, text: "✊ Stronger", speakText: "Stronger" }
+        ];
+
+        let flippedCards = [];
+        let canFlip = true;
+        let matchedPairs = 0;
+
+        function initMemoryGame() {
+            const grid = document.getElementById('memoryGrid');
+            const feedback = document.getElementById('cardsFeedback');
+            grid.innerHTML = "";
+            feedback.innerText = "";
+            flippedCards = [];
+            canFlip = true;
+            matchedPairs = 0;
+
+            const shuffled = [...cardPairs].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'memory-card';
+                cardEl.dataset.matchId = card.matchId;
+                cardEl.dataset.index = index;
+                cardEl.innerHTML = `
+                    <div class="card-emoji">${card.text.split(' ')[0]}</div>
+                    <div class="card-text" style="font-size:0.65rem;">${card.text.split(' ')[1]}</div>
+                `;
+                cardEl.onclick = () => flipCard(cardEl, card);
+                grid.appendChild(cardEl);
+            });
+
+            speak("Find the matching animal and comparative word!");
+        }
+
+        function flipCard(cardEl, cardData) {
+            if (!canFlip || cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+            cardEl.classList.add('flipped');
+            speak(cardData.speakText);
+            flippedCards.push({ element: cardEl, data: cardData });
+
+            if (flippedCards.length === 2) {
+                canFlip = false;
+                checkCardMatch();
+            }
+        }
+
+        function checkCardMatch() {
+            const [card1, card2] = flippedCards;
+            const feedback = document.getElementById('cardsFeedback');
+
+            if (card1.data.matchId === card2.data.matchId) {
+                setTimeout(() => {
+                    card1.element.classList.add('matched');
+                    card2.element.classList.add('matched');
+                    addScore(1);
+                    matchedPairs++;
+
+                    feedback.innerHTML = `🎉 Match found! (+1 ⭐)`;
+                    feedback.style.color = 'var(--success)';
+                    speak("Great match!");
+
+                    flippedCards = [];
+                    canFlip = true;
+
+                    if (matchedPairs === cardPairs.length / 2) {
+                        feedback.innerHTML = `🏆 MATCHED ALL CARDS! (+3 Bonus ⭐)`;
+                        addScore(3);
+                        speak("Fantastic! You matched all the cards!");
+                    }
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    card1.element.classList.remove('flipped');
+                    card2.element.classList.remove('flipped');
+                    feedback.innerHTML = `❌ Try another pair!`;
+                    feedback.style.color = 'var(--primary)';
+                    loseLife();
+
+                    flippedCards = [];
+                    canFlip = true;
+                }, 1000);
+            }
+        }
+
+        // --- GAME 3: VS ARENA ---
+        const vsPool = [
+            { e1: "🦒", n1: "Giraffe", e2: "🐒", n2: "Monkey", word: "TALLER THAN ➔", correct: "left", q: "Who is TALLER?" },
+            { e1: "🐭", n1: "Mouse", e2: "🐘", n2: "Elephant", word: "BIGGER THAN ➔", correct: "right", q: "Who is BIGGER?" },
+            { e1: "🐆", n1: "Cheetah", e2: "🐢", n2: "Turtle", word: "FASTER THAN ➔", correct: "left", q: "Who is FASTER?" },
+            { e1: "🐢", n1: "Turtle", e2: "🐰", n2: "Rabbit", word: "SLOWER THAN ➔", correct: "left", q: "Who is SLOWER?" },
+            { e1: "🦁", n1: "Lion", e2: "🐱", n2: "Cat", word: "STRONGER THAN ➔", correct: "left", q: "Who is STRONGER?" },
+            { e1: "🐜", n1: "Ant", e2: "🐕", n2: "Dog", word: "SMALLER THAN ➔", correct: "left", q: "Who is SMALLER?" },
+            { e1: "🐋", n1: "Whale", e2: "🐟", n2: "Fish", word: "HEAVIER THAN ➔", correct: "left", q: "Who is HEAVIER?" },
+            { e1: "🐌", n1: "Snail", e2: "🐦", n2: "Bird", word: "SLOWER THAN ➔", correct: "left", q: "Who is SLOWER?" }
+        ];
+
+        let currentVs = null;
+        let vsAnswered = false;
+
+        function initVsGame() {
+            currentVs = vsPool[Math.floor(Math.random() * vsPool.length)];
+            vsAnswered = false;
+
+            document.getElementById('vsPrompt').innerText = currentVs.q;
+            document.getElementById('vsEmojiLeft').innerText = currentVs.e1;
+            document.getElementById('vsNameLeft').innerText = currentVs.n1;
+            document.getElementById('vsEmojiRight').innerText = currentVs.e2;
+            document.getElementById('vsNameRight').innerText = currentVs.n2;
+            document.getElementById('vsWordTag').innerText = currentVs.word;
+
+            document.getElementById('vsBadgeLeft').style.display = 'none';
+            document.getElementById('vsBadgeRight').style.display = 'none';
+            document.getElementById('vsFeedback').innerText = '';
+
+            speak(currentVs.q + "? " + currentVs.n1 + " or " + currentVs.n2 + "?");
+        }
+
+        function submitVsAnswer(side) {
+            if (vsAnswered) return;
+            vsAnswered = true;
+
+            const feedback = document.getElementById('vsFeedback');
+            const correctSide = currentVs.correct;
+
+            if (side === correctSide) {
+                addScore(1);
+                feedback.innerHTML = `🎉 Correct! ${currentVs.word.replace('➔', '')} ${side === 'left' ? currentVs.n1 : currentVs.n2}! (+1 ⭐)`;
+                feedback.style.color = 'var(--success)';
+                speak("Correct! " + (side === 'left' ? currentVs.n1 : currentVs.n2) + " is " + currentVs.word.toLowerCase().replace('➔', ''));
+
+                if (side === 'left') {
+                    document.getElementById('vsBadgeLeft').innerText = currentVs.word.replace('➔', '');
+                    document.getElementById('vsBadgeLeft').style.display = 'block';
+                } else {
+                    document.getElementById('vsBadgeRight').innerText = currentVs.word.replace('➔', '');
+                    document.getElementById('vsBadgeRight').style.display = 'block';
+                }
+
+                setTimeout(initVsGame, 2000);
+            } else {
+                loseLife();
+                feedback.innerHTML = `❌ Oops! Wrong choice! Try again!`;
+                feedback.style.color = 'var(--primary)';
+                speak("Oops! Think again.");
+                vsAnswered = false;
+            }
+        }
+
+        // --- GAME 4: BALLOON POP ---
+        const balloonWords = [
+            { word: "taller", correct: true, color: "#ff6b6b" },
+            { word: "faster", correct: true, color: "#4dabf7" },
+            { word: "bigger", correct: true, color: "#51cf66" },
+            { word: "smaller", correct: true, color: "#ff922b" },
+            { word: "slower", correct: true, color: "#9c27b0" },
+            { word: "more beautiful", correct: true, color: "#e64980" },
+            { word: "stronger", correct: true, color: "#20c997" },
+            { word: "heavier", correct: true, color: "#ff7675" },
+            { word: "more dangerous", correct: true, color: "#1e90ff" },
+            { word: "tallest", correct: false, color: "#868e96" },
+            { word: "fastest", correct: false, color: "#868e96" },
+            { word: "more big", correct: false, color: "#adb5bd" },
+            { word: "big", correct: false, color: "#adb5bd" },
+            { word: "slow", correct: false, color: "#adb5bd" },
+            { word: "tallerest", correct: false, color: "#adb5bd" }
+        ];
+
+        let balloonInterval = null;
+
+        function initBalloonGame() {
+            const sky = document.getElementById('balloonSky');
+            sky.innerHTML = "";
+            document.getElementById('balloonFeedback').innerText = "";
+            clearInterval(balloonInterval);
+
+            speak("Pop only the correct comparative words!");
+
+            function spawnBalloon() {
+                if (document.getElementById('game-balloon').classList.contains('active')) {
+                    const item = balloonWords[Math.floor(Math.random() * balloonWords.length)];
+                    const b = document.createElement('div');
+                    b.className = 'balloon';
+                    b.style.backgroundColor = item.color;
+                    b.style.color = '#fff';
+                    b.style.left = `${Math.random() * 75 + 5}%`;
+                    b.innerHTML = `<span>${item.word}</span><div class="balloon-string"></div>`;
+
+                    b.onclick = () => {
+                        b.remove();
+                        popBalloon(item);
+                    };
+
+                    sky.appendChild(b);
+
+                    setTimeout(() => {
+                        b.remove();
+                    }, 5000);
+                }
+            }
+
+            // Spawn every 1.5 seconds
+            for (let i = 0; i < 3; i++) setTimeout(spawnBalloon, i * 600);
+            balloonInterval = setInterval(spawnBalloon, 1500);
+        }
+
+        function popBalloon(item) {
+            const feedback = document.getElementById('balloonFeedback');
+            if (item.correct) {
+                addScore(1);
+                feedback.innerHTML = `🎈 POP! "${item.word}" is CORRECT! (+1 ⭐)`;
+                feedback.style.color = 'var(--success)';
+                speak(item.word + "! Correct!");
+            } else {
+                loseLife();
+                feedback.innerHTML = `💥 OUCH! "${item.word}" is NOT a comparative!`;
+                feedback.style.color = 'var(--primary)';
+                speak(item.word + " is wrong.");
+            }
+        }
+
+        // --- GAME 5: TRUE OR FALSE ---
+        const tfPool = [
+            { s: "A giraffe is taller than a monkey. 🦒 > 🐒", ans: true },
+            { s: "An elephant is smaller than a mouse. 🐘 < 🐭", ans: false },
+            { s: "A cheetah is faster than a turtle. 🐆 > 🐢", ans: true },
+            { s: "A turtle is faster than a rabbit. 🐢 > 🐰", ans: false },
+            { s: "A lion is stronger than a kitten. 🦁 > 🐱", ans: true },
+            { s: "A bicycle is faster than an airplane. 🚲 > ✈️", ans: false },
+            { s: "A skyscraper is taller than a house. 🏢 > 🏠", ans: true },
+            { s: "A mouse is bigger than a dog. 🐭 > 🐕", ans: false },
+            { s: "An eagle flies higher than a penguin. 🦅 > 🐧", ans: true },
+            { s: "A snail is faster than a horse. 🐌 > 🐎", ans: false }
+        ];
+
+        let currentTf = null;
+
+        function initTfGame() {
+            currentTf = tfPool[Math.floor(Math.random() * tfPool.length)];
+            document.getElementById('tfSentence').innerText = currentTf.s;
+            document.getElementById('tfFeedback').innerText = "";
+            speak(currentTf.s.split(' ')[0] + " " + currentTf.s.split(' ')[1] + " " + currentTf.s.split(' ')[2] + " " + currentTf.s.split(' ')[3]);
+        }
+
+        function checkTfAnswer(userChoice) {
+            const feedback = document.getElementById('tfFeedback');
+            if (userChoice === currentTf.ans) {
+                addScore(1);
+                feedback.innerHTML = `🎉 Correct! Well done! (+1 ⭐)`;
+                feedback.style.color = 'var(--success)';
+                speak("Correct! Good job!");
+                setTimeout(initTfGame, 1800);
+            } else {
+                loseLife();
+                feedback.innerHTML = `❌ Oops! Incorrect sentence!`;
+                feedback.style.color = 'var(--primary)';
+                speak("Oops! Not true!");
+            }
+        }
+
+        // Start initialization
+        window.onload = function() {
+            drawWheel();
+            updateLivesDisplay();
+        };
+    </script>
+</body>
+</html>
